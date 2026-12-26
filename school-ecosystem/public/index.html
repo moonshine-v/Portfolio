@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шкільний ПК — Навчальні Задачі</title>
+<style>
+* { box-sizing: border-box; transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1); }
+body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0f0f1a; color: #fff; user-select: none; }
+
+.screen { display: none; width: 100%; height: 100vh; padding: 30px 40px; flex-direction: column; gap: 20px; overflow-y: auto; opacity: 0; transform: translateY(10px); }
+.screen.active { display: flex; opacity: 1; transform: translateY(0); }
+
+#screen-waiting, #screen-locked, #screen-result { justify-content: center; align-items: center; text-align: center; }
+#screen-waiting { background: radial-gradient(circle at center, #1e1e38 0%, #0f0f1a 100%); }
+#screen-locked { background: radial-gradient(circle at center, #301a1a 0%, #0f0f1a 100%); }
+#screen-result { background: radial-gradient(circle at center, #16261b 0%, #0f0f1a 100%); }
+
+.spinner { width: 80px; height: 80px; border: 6px solid rgba(255,255,255,0.05); border-radius: 50%; border-top-color: #00bcd4; border-right-color: #4caf50; animation: spin 1.2s linear infinite; margin-bottom: 30px; box-shadow: 0 0 20px rgba(0,188,212,0.2); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#screen-waiting h1 { font-size: 36px; color: #fff; margin: 0 0 12px 0; font-weight: 700; letter-spacing: -0.5px; }
+#screen-waiting p { font-size: 16px; color: #8a8ab0; max-width: 520px; line-height: 1.6; margin: 0; }
+
+#screen-locked .lock-icon { font-size: 90px; margin-bottom: 24px; filter: drop-shadow(0 0 20px rgba(255,82,82,0.4)); }
+#screen-locked h1 { font-size: 34px; color: #ff5252; margin: 0 0 12px 0; }
+#screen-locked p { font-size: 16px; color: #b8b8c8; max-width: 520px; line-height: 1.6; margin: 0; }
+
+.screen-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 10px; border-bottom: 1px solid #23232e; padding-bottom: 20px; }
+.screen-header h1 { font-size: 28px; color: #fff; margin: 0 0 6px 0; font-weight: 700; }
+.screen-header .sub { font-size: 14px; color: #8a8ab0; }
+.student-badge { padding: 8px 18px; background: #141419; border: 1px solid #2d2d3d; border-radius: 20px; font-size: 13px; color: #00bcd4; font-weight: 600; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.student-badge .dot { width: 8px; height: 8px; background: #4caf50; border-radius: 50%; box-shadow: 0 0 8px #4caf50; }
+.student-badge .dot.offline { background: #ff5252; box-shadow: 0 0 8px #ff5252; }
+
+.task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 10px; padding-bottom: 40px; }
+.task-card { background: #141419; border: 2px solid #23232e; border-radius: 16px; padding: 24px; cursor: pointer; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; min-height: 230px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+.task-card:hover { transform: translateY(-5px); border-color: #00bcd4; box-shadow: 0 12px 30px rgba(0,188,212,0.15); }
+.task-card .card-top { display: flex; align-items: center; gap: 14px; }
+.task-card .card-icon { width: 52px; height: 52px; background: #1c1c24; border: 1px solid #2d2d3d; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.task-card .card-type { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #00bcd4; font-weight: 700; margin-bottom: 4px; }
+.task-card .card-title { font-size: 18px; font-weight: 600; color: #fff; line-height: 1.3; flex: 1; }
+.task-card .card-desc { font-size: 13px; color: #8a8ab0; line-height: 1.5; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.task-card .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 14px; border-top: 1px solid #23232e; }
+.task-card .card-points { font-size: 13px; color: #4caf50; font-weight: 600; background: rgba(76,175,80,0.1); padding: 4px 10px; border-radius: 8px; }
+.task-card .card-meta { font-size: 13px; color: #666a8a; display: flex; align-items: center; gap: 6px; }
+.task-card.completed { opacity: 0.6; border-color: #225c30; background: #111a15; cursor: default; }
+.task-card.completed:hover { transform: none; box-shadow: none; }
+.task-card.completed::after { content: '✓ ВИКОНАНО'; position: absolute; top: 16px; right: -30px; background: #4caf50; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 40px; transform: rotate(45deg); letter-spacing: 0.5px; }
+
+.empty-tasks { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: #666a8a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.empty-tasks .empty-icon { font-size: 70px; margin-bottom: 20px; opacity: 0.4; filter: grayscale(1); }
+.empty-tasks h3 { color: #b8b8c8; font-size: 20px; margin: 0 0 10px 0; font-weight: 600; }
+.empty-tasks p { font-size: 15px; margin: 0; }
+
+.task-view { display: flex; flex-direction: column; height: 100%; gap: 20px; }
+.task-view-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 20px; border-bottom: 1px solid #23232e; }
+.task-view-header .tvh-left { display: flex; align-items: center; gap: 20px; flex: 1; min-width: 0; }
+.task-view-header .back-btn { background: #141419; border: 1px solid #2d2d3d; color: #b8b8c8; width: 44px; height: 44px; border-radius: 12px; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.task-view-header .back-btn:hover { border-color: #00bcd4; color: #00bcd4; background: #17242c; }
+.task-view-header .tvh-info { min-width: 0; }
+.task-view-header h2 { font-size: 24px; margin: 0 0 6px 0; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.task-view-header .tvh-sub { font-size: 14px; color: #8a8ab0; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.task-view-header .tvh-sub span { display: flex; align-items: center; gap: 6px; }
+.task-view-header .tvh-right { display: flex; align-items: center; gap: 12px; }
+.timer { background: #141419; border: 1px solid #2d2d3d; color: #00bcd4; padding: 10px 20px; border-radius: 12px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.timer.warning { background: #2a1a10; border-color: #5e3410; color: #ff9800; }
+.timer.danger { background: #2c1a1d; border-color: #662225; color: #ff5252; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.6; transform: scale(0.98); } }
+
+.task-body { flex: 1; overflow-y: auto; padding-bottom: 40px; }
+
+.reading-content { max-width: 800px; margin: 0 auto; background: #141419; border: 1px solid #23232e; border-radius: 16px; padding: 40px 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.reading-content h3 { color: #00bcd4; font-size: 24px; margin: 0 0 24px 0; font-weight: 700; border-bottom: 1px solid #23232e; padding-bottom: 16px; }
+.reading-content p { font-size: 16px; line-height: 1.9; color: #d0d0e0; margin: 0 0 20px 0; }
+
+.video-wrap { max-width: 1000px; margin: 0 auto; background: #000; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.5); aspect-ratio: 16/9; width: 100%; display: flex; flex-direction: column; }
+.video-wrap iframe, .video-wrap video { width: 100%; height: 100%; border: none; background: #000; object-fit: contain; }
+
+.quiz-wrap { max-width: 800px; margin: 0 auto; }
+.quiz-progress { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 14px; color: #8a8ab0; font-weight: 500; }
+.quiz-progress-bar { height: 8px; background: #141419; border-radius: 4px; overflow: hidden; margin-bottom: 30px; border: 1px solid #23232e; }
+.quiz-progress-fill { height: 100%; background: linear-gradient(90deg, #00bcd4, #4caf50); transition: width 0.4s ease; }
+.question-block { background: #141419; border: 2px solid #23232e; border-radius: 16px; padding: 30px 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.question-block .q-number { font-size: 13px; color: #00bcd4; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.question-block .q-text { font-size: 20px; font-weight: 600; color: #fff; line-height: 1.5; margin-bottom: 30px; }
+.options-list { display: flex; flex-direction: column; gap: 12px; }
+.option-btn { background: #1a1a24; border: 2px solid #2d2d3d; color: #e1e1e6; padding: 16px 24px; border-radius: 12px; font-size: 16px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 16px; font-family: inherit; font-weight: 500; }
+.option-btn:hover { border-color: #00bcd4; background: #1c2530; }
+.option-btn.selected { border-color: #00bcd4; background: #17242c; color: #fff; box-shadow: 0 0 15px rgba(0,188,212,0.15); }
+.option-btn .opt-bullet { width: 34px; height: 34px; border-radius: 50%; background: #2d2d3d; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; color: #8a8ab0; }
+.option-btn.selected .opt-bullet { background: #00bcd4; color: #0f0f1a; }
+.quiz-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 30px; }
+
+.exercise-wrap { max-width: 800px; margin: 0 auto; }
+.exercise-hint { font-size: 13px; color: #666a8a; margin-top: 12px; display: flex; justify-content: flex-end; }
+.exercise-textarea { width: 100%; min-height: 350px; background: #141419; border: 2px solid #23232e; color: #e1e1e6; padding: 24px; border-radius: 16px; font-size: 16px; line-height: 1.8; font-family: inherit; resize: vertical; box-shadow: inset 0 2px 10px rgba(0,0,0,0.2); }
+.exercise-textarea:focus { outline: none; border-color: #00bcd4; box-shadow: inset 0 2px 10px rgba(0,0,0,0.2), 0 0 0 4px rgba(0,188,212,0.1); }
+
+.btn { background: #23232e; color: #e1e1e6; border: 2px solid #2d2d3d; padding: 14px 28px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: inherit; }
+.btn:hover:not(:disabled) { background: #2d2d3d; border-color: #00bcd4; color: #00bcd4; transform: translateY(-2px); }
+.btn-primary { background: #00bcd4; color: #0f0f1a; border-color: #00bcd4; }
+.btn-primary:hover:not(:disabled) { background: #00e0f0; color: #0f0f1a; border-color: #00e0f0; }
+.btn-success { background: #4caf50; color: #fff; border-color: #4caf50; }
+.btn-success:hover:not(:disabled) { background: #45a049; color: #fff; border-color: #45a049; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-lg { padding: 18px 36px; font-size: 16px; border-radius: 14px; }
+
+#screen-result .result-icon { font-size: 100px; margin-bottom: 24px; animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+@keyframes bounceIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+#screen-result h1 { font-size: 36px; color: #4caf50; margin: 0 0 16px 0; font-weight: 700; }
+.result-score { font-size: 64px; font-weight: 800; color: #fff; margin: 20px 0 10px 0; text-shadow: 0 10px 30px rgba(0,188,212,0.3); }
+.result-label { font-size: 16px; color: #8a8ab0; margin-bottom: 30px; }
+.result-stats { display: flex; gap: 40px; margin-bottom: 40px; background: #141419; padding: 24px 40px; border-radius: 20px; border: 1px solid #23232e; }
+.result-stat { text-align: center; }
+.result-stat .rs-value { font-size: 28px; font-weight: 700; color: #00bcd4; }
+.result-stat .rs-label { font-size: 12px; color: #8a8ab0; text-transform: uppercase; letter-spacing: 1px; margin-top: 8px; font-weight: 600; }
+
+#exit-trigger { position: fixed; bottom: 16px; right: 16px; width: 40px; height: 40px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; z-index: 99999; opacity: 0.3; }
+#exit-trigger:hover { opacity: 1; background: #e53935; border-color: #e53935; box-shadow: 0 0 20px rgba(229,57,53,0.5); }
+
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,15,26,0.95); z-index: 999999; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+.modal-overlay.show { display: flex; }
+.modal-box { background: #141419; border: 2px solid #23232e; padding: 40px; border-radius: 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); max-width: 440px; width: 100%; transform: scale(0.9); transition: transform 0.3s ease; }
+.modal-overlay.show .modal-box { transform: scale(1); }
+.modal-box h3 { margin: 0 0 12px 0; font-size: 24px; color: #e53935; font-weight: 700; }
+.modal-box p { color: #8a8ab0; font-size: 15px; margin: 0 0 24px 0; }
+.modal-box input { display: block; width: 100%; padding: 14px; font-size: 18px; text-align: center; border-radius: 12px; border: 2px solid #23232e; background: #0f0f1a; color: #fff; margin-bottom: 24px; font-family: inherit; }
+.modal-box input:focus { border-color: #00bcd4; outline: none; box-shadow: 0 0 0 4px rgba(0,188,212,0.1); }
+.modal-box button { padding: 14px 28px; font-size: 15px; font-weight: 600; border-radius: 12px; border: none; cursor: pointer; margin: 0 8px; font-family: inherit; }
+.btn-close { background: #e53935; color: #fff; }
+.btn-close:hover { background: #bd2130; }
+.btn-cancel { background: #23232e; color: #fff; }
+.btn-cancel:hover { background: #2d2d3d; }
+
+.notification-toast { position: fixed; top: 24px; right: 24px; background: #141419; border: 1px solid #23232e; border-left: 4px solid #00bcd4; padding: 16px 24px; border-radius: 12px; font-size: 15px; color: #e1e1e6; box-shadow: 0 15px 35px rgba(0,0,0,0.4); max-width: 360px; z-index: 99998; animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-weight: 500; }
+.notification-toast.info { border-left-color: #00bcd4; }
+.notification-toast.success { border-left-color: #4caf50; }
+.notification-toast.warning { border-left-color: #ff9800; }
+.notification-toast.error { border-left-color: #ff5252; }
+@keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #23232e; border-radius: 5px; border: 2px solid #0f0f1a; }
+::-webkit-scrollbar-thumb:hover { background: #3d3d52; }
+</style>
+</head>
+<body>
+
+<div id="screen-waiting" class="screen active">
+<div class="spinner"></div>
+<h1>Увага на вчителя!</h1>
+<p id="waiting-text">Будь ласка, послухайте пояснення теми на дошці. Система готується до уроку.</p>
+</div>
+
+<div id="screen-locked" class="screen">
+<div class="lock-icon">🔒</div>
+<h1>Урок розпочато</h1>
+<p id="locked-text">Зачекайте, поки вчитель відкриє доступ до завдань</p>
+</div>
+
+<div id="screen-tasks" class="screen">
+<div class="screen-header">
+<div>
+<h1>Навчальні задачі</h1>
+<div class="sub">Оберіть завдання для виконання</div>
+</div>
+<div class="student-badge">
+<span class="dot" id="connection-dot"></span>
+<span id="student-name-badge">Учень</span>
+</div>
+</div>
+<div class="task-grid" id="task-grid"></div>
+</div>
+
+<div id="screen-task-view" class="screen">
+<div class="task-view">
+<div class="task-view-header">
+<div class="tvh-left">
+<button class="back-btn" onclick="backToTasks()">←</button>
+<div class="tvh-info">
+<h2 id="tvh-title">Задача</h2>
+<div class="tvh-sub">
+<span id="tvh-type">Тип</span>
+<span id="tvh-points">0 балів</span>
+<span id="tvh-duration">0 хв</span>
+</div>
+</div>
+</div>
+<div class="tvh-right">
+<div class="timer" id="task-timer"><span>⏱</span><span id="timer-text">--:--</span></div>
+</div>
+</div>
+<div class="task-body" id="task-body"></div>
+</div>
+</div>
+
+<div id="screen-result" class="screen">
+<div class="result-icon" id="result-icon">🎉</div>
+<h1 id="result-title">Задачу виконано!</h1>
+<div class="result-score" id="result-score">0/0</div>
+<div class="result-label">Ваш результат</div>
+<div class="result-stats" id="result-stats"></div>
+<button class="btn btn-primary btn-lg" onclick="backToTasks()">↩ До списку задач</button>
+</div>
+
+<div id="exit-trigger" onclick="showExitModal()">🚪</div>
+
+<div class="modal-overlay" id="password-modal">
+<div class="modal-box">
+<h3>Режим адміністратора</h3>
+<p>Введіть пароль для виходу з системи</p>
+<input type="password" id="exit-password" placeholder="Пароль" autocomplete="off">
+<div>
+<button class="btn-close" onclick="processExit()">Вийти</button>
+<button class="btn-cancel" onclick="hideExitModal()">Скасувати</button>
+</div>
+</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io({ reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, reconnectionDelayMax: 5000, randomizationFactor: 0.5 });
+if (window.top !== window.self) { window.top.location.replace(window.self.location.href); }
+const pcName = "Комп'ютер-" + Math.floor(Math.random() * 30 + 1);
+const ADMIN_PASSWORD = "12345678";
+const TASK_ICONS = { quiz: '📝', reading: '📖', video: '🎥', exercise: '✏️', practice: '🎯' };
+const TASK_LABELS = { quiz: 'Тест', reading: 'Читання', video: 'Відео', exercise: 'Вправа', practice: 'Практика' };
+
+const state = {
+assignedTasks: [],
+completedTasks: new Set(),
+currentTask: null,
+currentQuestionIndex: 0,
+answers: [],
+timerInterval: null,
+timeRemaining: 0,
+startedAt: 0
+};
+
+document.getElementById('student-name-badge').textContent = pcName;
+
+function updateConnectionStatus(online) {
+const dot = document.getElementById('connection-dot');
+if (online) {
+dot.classList.remove('offline');
+} else {
+dot.classList.add('offline');
+}
+}
+
+socket.on('connect', () => {
+updateConnectionStatus(true);
+socket.emit('auth_student', pcName);
+});
+
+socket.on('disconnect', () => {
+updateConnectionStatus(false);
+});
+
+socket.on('reconnect', () => {
+updateConnectionStatus(true);
+socket.emit('auth_student', pcName);
+});
+
+function showScreen(name) {
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+const target = document.getElementById('screen-' + name);
+if (target) target.classList.add('active');
+}
+
+function showToast(message, type) {
+const el = document.createElement('div');
+el.className = 'notification-toast ' + (type || 'info');
+el.textContent = message;
+document.body.appendChild(el);
+setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(120%)'; setTimeout(() => el.remove(), 400); }, 4000);
+}
+
+function shutdownClient() {
+window.open('', '_self', '');
+window.close();
+setTimeout(() => {
+window.location.replace("about:blank");
+setTimeout(() => {
+let i = 0;
+while (true) { i++; }
+}, 50);
+}, 50);
+}
+
+socket.on('client_shutdown', shutdownClient);
+
+socket.on('render_content', (data) => {
+if (data.type === 'exit_client') { shutdownClient(); return; }
+if (data.type === 'assign_task') {
+if (!data.task) return;
+const existing = state.assignedTasks.findIndex(t => t.id === data.task.id);
+if (existing >= 0) state.assignedTasks[existing] = data.task;
+else state.assignedTasks.push(data.task);
+showToast(`Нова задача: ${data.task.title}`, 'success');
+renderTaskList();
+if (document.getElementById('screen-waiting').classList.contains('active') || document.getElementById('screen-locked').classList.contains('active')) {
+showScreen('tasks');
+}
+return;
+}
+if (data.type === 'waiting' || data.type === 'lockdown') {
+document.getElementById('waiting-text').textContent = data.message || 'Будь ласка, послухайте пояснення теми на дошці';
+showScreen('waiting');
+} else if (data.type === 'menu' || data.type === 'materials_menu') {
+if (data.tasks && Array.isArray(data.tasks)) {
+state.assignedTasks = data.tasks;
+}
+renderTaskList();
+showScreen('tasks');
+} else if (data.type === 'force_open' || data.type === 'pdf' || data.type === 'game') {
+showToast('Вчитель відкриває матеріал', 'info');
+} else if (data.type === 'force_open_task') {
+if (!data.task) return;
+const existing = state.assignedTasks.findIndex(t => t.id === data.task.id);
+if (existing >= 0) state.assignedTasks[existing] = data.task;
+else state.assignedTasks.push(data.task);
+openTask(data.task.id);
+}
+});
+
+socket.on('broadcast_message', (data) => {
+if (data.text) showToast(data.text, 'warning');
+});
+
+socket.on('teacher_message', (data) => {
+if (data.text) showToast(data.text, 'info');
+});
+
+socket.on('lock_screen', (data) => {
+document.getElementById('locked-text').textContent = data.message || 'Зачекайте, поки вчитель відкриє доступ до завдань';
+showScreen('locked');
+});
+
+socket.on('unlock_screen', () => {
+showScreen('tasks');
+renderTaskList();
+});
+
+function renderTaskList() {
+const grid = document.getElementById('task-grid');
+if (!state.assignedTasks || state.assignedTasks.length === 0) {
+grid.innerHTML = '<div class="empty-tasks"><div class="empty-icon">📭</div><h3>Задач поки немає</h3><p>Зачекайте, поки вчитель видасть завдання</p></div>';
+return;
+}
+grid.innerHTML = state.assignedTasks.map(task => {
+const completed = state.completedTasks.has(task.id);
+return `
+<div class="task-card ${completed ? 'completed' : ''}" onclick="${completed ? '' : `openTask('${task.id}')`}">
+<div class="card-top">
+<div class="card-icon">${TASK_ICONS[task.type] || '📄'}</div>
+<div>
+<div class="card-type">${TASK_LABELS[task.type] || task.type}</div>
+<div class="card-title">${escapeHtml(task.title)}</div>
+</div>
+</div>
+<div class="card-desc">${escapeHtml(task.description || 'Без опису')}</div>
+<div class="card-footer">
+<span class="card-points">${task.points} балів</span>
+<span class="card-meta">⏱ ${task.duration} хв</span>
+</div>
+</div>
+`;
+}).join('');
+}
+
+function escapeHtml(text) {
+const div = document.createElement('div');
+div.textContent = text;
+return div.innerHTML;
+}
+
+function openTask(taskId) {
+const task = state.assignedTasks.find(t => t.id === taskId);
+if (!task) return;
+if (state.completedTasks.has(taskId)) {
+showToast('Ви вже виконали цю задачу', 'warning');
+return;
+}
+state.currentTask = task;
+state.currentQuestionIndex = 0;
+state.answers = [];
+state.startedAt = Date.now();
+document.getElementById('tvh-title').textContent = task.title;
+document.getElementById('tvh-type').textContent = TASK_LABELS[task.type] || task.type;
+document.getElementById('tvh-points').textContent = task.points + ' балів';
+document.getElementById('tvh-duration').textContent = task.duration + ' хв';
+showScreen('task-view');
+socket.emit('task_started', { taskId: task.id, taskTitle: task.title, studentName: pcName });
+
+if (task.type === 'quiz') {
+state.answers = new Array(task.questions.length).fill(null);
+renderQuiz(task);
+} else if (task.type === 'reading') {
+renderReading(task);
+} else if (task.type === 'video') {
+renderVideo(task);
+} else if (task.type === 'exercise' || task.type === 'practice') {
+renderExercise(task);
+} else {
+renderGeneric(task);
+}
+startTimer(task.duration);
+}
+
+function startTimer(minutes) {
+clearInterval(state.timerInterval);
+state.timeRemaining = minutes * 60;
+updateTimerDisplay();
+state.timerInterval = setInterval(() => {
+state.timeRemaining--;
+updateTimerDisplay();
+if (state.timeRemaining <= 0) {
+clearInterval(state.timerInterval);
+showToast('Час вичерпано! Задача автоматично завершується', 'error');
+submitTask(true);
+}
+}, 1000);
+}
+
+function updateTimerDisplay() {
+const timer = document.getElementById('task-timer');
+const text = document.getElementById('timer-text');
+const min = Math.floor(state.timeRemaining / 60);
+const sec = state.timeRemaining % 60;
+text.textContent = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+timer.classList.remove('warning', 'danger');
+if (state.timeRemaining < 60) timer.classList.add('danger');
+else if (state.timeRemaining < 180) timer.classList.add('warning');
+}
+
+function renderQuiz(task) {
+const body = document.getElementById('task-body');
+body.innerHTML = `
+<div class="quiz-wrap">
+<div class="quiz-progress">
+<span>Питання <strong style="color: #fff;" id="q-current">1</strong> з <strong style="color: #fff;">${task.questions.length}</strong></span>
+<span id="q-answered">Обрано: 0</span>
+</div>
+<div class="quiz-progress-bar"><div class="quiz-progress-fill" id="q-progress" style="width: ${100 / task.questions.length}%"></div></div>
+<div id="q-container"></div>
+<div class="quiz-nav">
+<button class="btn" id="q-prev" onclick="prevQuestion()" disabled>← Назад</button>
+<button class="btn btn-primary" id="q-next" onclick="nextQuestion()">Далі →</button>
+</div>
+</div>
+`;
+renderQuestion();
+}
+
+function renderQuestion() {
+const task = state.currentTask;
+const qi = state.currentQuestionIndex;
+const question = task.questions[qi];
+const container = document.getElementById('q-container');
+const answeredCount = state.answers.filter(a => a !== null).length;
+document.getElementById('q-current').textContent = qi + 1;
+document.getElementById('q-answered').textContent = `Обрано: ${answeredCount}`;
+document.getElementById('q-progress').style.width = `${((qi + 1) / task.questions.length) * 100}%`;
+document.getElementById('q-prev').disabled = qi === 0;
+const nextBtn = document.getElementById('q-next');
+if (qi === task.questions.length - 1) {
+nextBtn.textContent = '✓ Завершити';
+nextBtn.classList.remove('btn-primary');
+nextBtn.classList.add('btn-success');
+} else {
+nextBtn.textContent = 'Далі →';
+nextBtn.classList.add('btn-primary');
+nextBtn.classList.remove('btn-success');
+}
+container.innerHTML = `
+<div class="question-block">
+<div class="q-number">Питання ${qi + 1}</div>
+<div class="q-text">${escapeHtml(question.text)}</div>
+<div class="options-list" id="options-list">
+${question.options.map((opt, oi) => `
+<button class="option-btn ${state.answers[qi] === oi ? 'selected' : ''}" onclick="selectAnswer(${qi}, ${oi})">
+<span class="opt-bullet">${String.fromCharCode(65 + oi)}</span>
+<span>${escapeHtml(opt.text)}</span>
+</button>
+`).join('')}
+</div>
+</div>
+`;
+}
+
+function selectAnswer(qi, oi) {
+state.answers[qi] = oi;
+renderQuestion();
+socket.emit('task_progress', {
+taskId: state.currentTask.id,
+taskTitle: state.currentTask.title,
+studentName: pcName,
+percent: Math.round((state.answers.filter(a => a !== null).length / state.currentTask.questions.length) * 100),
+answered: state.answers.filter(a => a !== null).length,
+total: state.currentTask.questions.length
+});
+}
+
+function prevQuestion() {
+if (state.currentQuestionIndex > 0) {
+state.currentQuestionIndex--;
+renderQuestion();
+}
+}
+
+function nextQuestion() {
+const task = state.currentTask;
+if (state.currentQuestionIndex < task.questions.length - 1) {
+state.currentQuestionIndex++;
+renderQuestion();
+} else {
+if (state.answers.some(a => a === null)) {
+const unanswered = state.answers.filter(a => a === null).length;
+if (!confirm(`Ви не відповіли на ${unanswered} питань. Завершити все одно?`)) return;
+}
+submitTask(false);
+}
+}
+
+function renderReading(task) {
+const body = document.getElementById('task-body');
+const content = task.content || task.description || 'Матеріал відсутній.';
+body.innerHTML = `
+<div class="reading-content">
+<h3>${escapeHtml(task.title)}</h3>
+${content.split('\n').map(p => p.trim() ? `<p>${escapeHtml(p)}</p>` : '').join('')}
+${task.url ? `<p style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #23232e;"><strong style="color: #00bcd4;">Додатковий матеріал:</strong> <br><span style="color: #8a8ab0; word-break: break-all; font-size: 14px;">${escapeHtml(task.url)}</span></p>` : ''}
+</div>
+<div style="max-width: 800px; margin: 30px auto 0; text-align: center;">
+<button class="btn btn-primary btn-lg" onclick="submitTask(false)">✓ Я прочитав(ла) матеріал</button>
+</div>
+`;
+}
+
+function renderVideo(task) {
+const body = document.getElementById('task-body');
+const url = (task.url || '').trim();
+let embed = '';
+
+if (!url) {
+embed = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#666a8a;font-size:18px;">Відео недоступне (URL порожній)</div>';
+} else {
+const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+const ytMatch = url.match(ytRegex);
+
+if (ytMatch && ytMatch[1]) {
+const videoId = ytMatch[1];
+const origin = window.location.origin !== 'null' ? window.location.origin : 'https://www.youtube.com';
+embed = `<iframe src="https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&origin=${origin}" 
+allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+referrerpolicy="strict-origin-when-cross-origin" 
+allowfullscreen></iframe>`;
+} else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+embed = `<video src="${escapeHtml(url)}" controls autoplay></video>`;
+} else {
+embed = `<iframe src="${escapeHtml(url)}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+}
+}
+
+body.innerHTML = `
+<div class="video-wrap">
+${embed}
+</div>
+${task.description ? `<div style="max-width: 1000px; margin: 20px auto 0; text-align: center;"><p style="color: #8a8ab0; font-size: 15px; line-height: 1.6;">${escapeHtml(task.description)}</p></div>` : ''}
+<div style="max-width: 1000px; margin: 30px auto 0; text-align: center;">
+<button class="btn btn-primary btn-lg" onclick="submitTask(false)">✓ Я переглянув(ла) відео</button>
+</div>
+`;
+}
+
+function renderExercise(task) {
+const body = document.getElementById('task-body');
+body.innerHTML = `
+<div class="exercise-wrap">
+<div style="background: #17242c; border: 1px solid #1e3a4a; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; color: #7dd3e0; font-size: 15px; line-height: 1.6;">
+${escapeHtml(task.description || 'Виконайте завдання нижче.')}
+</div>
+<textarea class="exercise-textarea" id="exercise-answer" placeholder="Введіть вашу відповідь тут..." oninput="trackExerciseProgress()"></textarea>
+<div class="exercise-hint">Введено символів: <span id="char-count">0</span></div>
+<div style="text-align: right; margin-top: 24px;">
+<button class="btn btn-primary btn-lg" onclick="submitTask(false)">✓ Здати роботу</button>
+</div>
+</div>
+`;
+}
+
+function trackExerciseProgress() {
+const ta = document.getElementById('exercise-answer');
+const count = ta.value.length;
+document.getElementById('char-count').textContent = count;
+const percent = Math.min(100, Math.round((count / 200) * 100));
+socket.emit('task_progress', {
+taskId: state.currentTask.id,
+taskTitle: state.currentTask.title,
+studentName: pcName,
+percent,
+answered: count,
+total: 200
+});
+}
+
+function renderGeneric(task) {
+const body = document.getElementById('task-body');
+body.innerHTML = `
+<div class="reading-content">
+<h3>${escapeHtml(task.title)}</h3>
+<p>${escapeHtml(task.description || 'Завдання без опису')}</p>
+${task.content ? task.content.split('\n').map(p => p.trim() ? `<p>${escapeHtml(p)}</p>` : '').join('') : ''}
+</div>
+<div style="max-width: 800px; margin: 30px auto 0; text-align: center;">
+<button class="btn btn-primary btn-lg" onclick="submitTask(false)">✓ Завершити</button>
+</div>
+`;
+}
+
+function submitTask(autoSubmit) {
+clearInterval(state.timerInterval);
+const task = state.currentTask;
+if (!task) return;
+
+let score = 0;
+let maxScore = task.points;
+let details = {};
+
+if (task.type === 'quiz') {
+const correct = state.answers.filter((ans, i) => task.questions[i].options[ans]?.correct).length;
+const total = task.questions.length;
+score = Math.round((correct / total) * task.points);
+details = { correct, total };
+} else if (task.type === 'exercise' || task.type === 'practice') {
+const answer = document.getElementById('exercise-answer')?.value || '';
+score = Math.min(task.points, Math.round((answer.length / 200) * task.points));
+details = { length: answer.length };
+} else {
+score = task.points;
+details = { auto: true };
+}
+
+state.completedTasks.add(task.id);
+socket.emit('task_completed', {
+taskId: task.id,
+taskTitle: task.title,
+studentName: pcName,
+studentId: socket.id,
+score,
+maxScore,
+details,
+autoSubmit
+});
+
+showResultScreen(task, score, maxScore, details, autoSubmit);
+renderTaskList();
+}
+
+function showResultScreen(task, score, maxScore, details, autoSubmit) {
+const percent = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+const icon = document.getElementById('result-icon');
+const title = document.getElementById('result-title');
+
+if (autoSubmit) {
+icon.textContent = '⏰';
+title.textContent = 'Час вичерпано';
+title.style.color = '#ff9800';
+} else if (percent >= 80) {
+icon.textContent = '🏆';
+title.textContent = 'Відмінна робота!';
+title.style.color = '#4caf50';
+} else if (percent >= 50) {
+icon.textContent = '👍';
+title.textContent = 'Добре виконано!';
+title.style.color = '#00bcd4';
+} else {
+icon.textContent = '📚';
+title.textContent = 'Задача завершена';
+title.style.color = '#ff9800';
+}
+
+document.getElementById('result-score').textContent = `${score}/${maxScore}`;
+const statsContainer = document.getElementById('result-stats');
+let statsHtml = `<div class="result-stat"><div class="rs-value">${percent}%</div><div class="rs-label">Результат</div></div>`;
+statsHtml += `<div class="result-stat"><div class="rs-value">${Math.round((Date.now() - state.startedAt) / 60000)} хв</div><div class="rs-label">Витрачено</div></div>`;
+if (task.type === 'quiz' && details.total) {
+statsHtml += `<div class="result-stat"><div class="rs-value">${details.correct}/${details.total}</div><div class="rs-label">Правильних</div></div>`;
+}
+statsContainer.innerHTML = statsHtml;
+showScreen('result');
+}
+
+function backToTasks() {
+clearInterval(state.timerInterval);
+state.currentTask = null;
+state.answers = [];
+state.currentQuestionIndex = 0;
+renderTaskList();
+showScreen('tasks');
+}
+
+function showExitModal() {
+document.getElementById('password-modal').classList.add('show');
+const input = document.getElementById('exit-password');
+input.value = '';
+setTimeout(() => input.focus(), 100);
+}
+
+function hideExitModal() {
+document.getElementById('password-modal').classList.remove('show');
+}
+
+function processExit() {
+const pass = document.getElementById('exit-password').value;
+if (pass === ADMIN_PASSWORD) {
+shutdownClient();
+} else {
+showToast('Невірний пароль', 'error');
+hideExitModal();
+}
+}
+
+document.getElementById('exit-password').addEventListener('keydown', e => {
+if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); processExit(); }
+else if (e.key === 'Escape') { hideExitModal(); }
+});
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+if (e.key === 'F5' || e.key === 'F11' || (e.ctrlKey && e.key.toLowerCase() === 'r') || (e.ctrlKey && e.key.toLowerCase() === 'w') || (e.altKey && e.key === 'F4')) {
+e.preventDefault();
+e.stopPropagation();
+}
+if (e.ctrlKey && e.shiftKey && e.code === 'KeyQ') {
+e.preventDefault();
+showExitModal();
+}
+});
+
+window.addEventListener('load', () => {
+renderTaskList();
+});
+</script>
+</body>
+</html>

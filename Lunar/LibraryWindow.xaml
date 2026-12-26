@@ -1,0 +1,359 @@
+<Window x:Class="Lunar.LibraryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Lunar · Library" Width="1120" Height="720" MinWidth="980" MinHeight="600"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True" Background="{DynamicResource Tone141614}"
+        WindowStyle="None" ResizeMode="CanResize" Topmost="False"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Foreground="{DynamicResource ToneF5F5F5}" FontFamily="Segoe UI Variable Text" UseLayoutRounding="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <SolidColorBrush x:Key="Tone141614" Color="#141614"/>
+        <SolidColorBrush x:Key="Tone191C19" Color="#191C19"/>
+        <SolidColorBrush x:Key="Tone192019" Color="#192019"/>
+        <SolidColorBrush x:Key="Tone1C211C" Color="#1C211C"/>
+        <SolidColorBrush x:Key="Tone202420" Color="#202420"/>
+        <SolidColorBrush x:Key="Tone222222" Color="#222222"/>
+        <SolidColorBrush x:Key="Tone222722" Color="#222722"/>
+        <SolidColorBrush x:Key="Tone252925" Color="#252925"/>
+        <SolidColorBrush x:Key="Tone282D28" Color="#282D28"/>
+        <SolidColorBrush x:Key="Tone303630" Color="#303630"/>
+        <SolidColorBrush x:Key="Tone303830" Color="#303830"/>
+        <SolidColorBrush x:Key="Tone333B33" Color="#333B33"/>
+        <SolidColorBrush x:Key="Tone343434" Color="#343434"/>
+        <SolidColorBrush x:Key="Tone383838" Color="#383838"/>
+        <SolidColorBrush x:Key="Tone394139" Color="#394139"/>
+        <SolidColorBrush x:Key="Tone4B4B4B" Color="#4B4B4B"/>
+        <SolidColorBrush x:Key="Tone5B5B5B" Color="#5B5B5B"/>
+        <SolidColorBrush x:Key="Tone70836A" Color="#70836A"/>
+        <SolidColorBrush x:Key="Tone777777" Color="#777777"/>
+        <SolidColorBrush x:Key="Tone888888" Color="#888888"/>
+        <SolidColorBrush x:Key="Tone9AA593" Color="#9AA593"/>
+        <SolidColorBrush x:Key="ToneA0A0A0" Color="#A0A0A0"/>
+        <SolidColorBrush x:Key="ToneA2AE9B" Color="#A2AE9B"/>
+        <SolidColorBrush x:Key="ToneA6ADA2" Color="#A6ADA2"/>
+        <SolidColorBrush x:Key="ToneA9B5A1" Color="#A9B5A1"/>
+        <SolidColorBrush x:Key="ToneAAAAAA" Color="#AAAAAA"/>
+        <SolidColorBrush x:Key="ToneB0B0B0" Color="#B0B0B0"/>
+        <SolidColorBrush x:Key="ToneBBBBBB" Color="#BBBBBB"/>
+        <SolidColorBrush x:Key="ToneBCD0AE" Color="#BCD0AE"/>
+        <SolidColorBrush x:Key="ToneD6DED1" Color="#D6DED1"/>
+        <SolidColorBrush x:Key="ToneD6E4CC" Color="#D6E4CC"/>
+        <SolidColorBrush x:Key="ToneDCE2D8" Color="#DCE2D8"/>
+        <SolidColorBrush x:Key="ToneF0F0F0" Color="#F0F0F0"/>
+        <SolidColorBrush x:Key="ToneF5F5F5" Color="#F5F5F5"/>
+
+        <Style x:Key="ScrollPage" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+                <Border Background="Transparent"/>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+                <Grid Background="Transparent" Margin="1,3">
+                    <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+                        <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPage}"/></Track.DecreaseRepeatButton>
+                        <Track.Thumb><Thumb MinHeight="24"><Thumb.Template><ControlTemplate TargetType="Thumb">
+                            <Border x:Name="ThumbSurface" Background="{DynamicResource Tone5B5B5B}" CornerRadius="3"/>
+                            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbSurface" Property="Background" Value="{DynamicResource ToneA0A0A0}"/></Trigger></ControlTemplate.Triggers>
+                        </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+                        <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPage}"/></Track.IncreaseRepeatButton>
+                    </Track>
+                </Grid>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="VolumeSegment" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+                <Grid Background="Transparent"><Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" VerticalAlignment="Center"/></Grid>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="VolumeStyle" TargetType="Slider">
+            <Setter Property="Height" Value="20"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+                <Grid Background="Transparent">
+                    <Track x:Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                        <Track.DecreaseRepeatButton><RepeatButton Background="{DynamicResource ToneBCD0AE}" Command="Slider.DecreaseLarge" Style="{StaticResource VolumeSegment}"/></Track.DecreaseRepeatButton>
+                        <Track.Thumb><Thumb Width="12" Height="12"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="{DynamicResource ToneD6E4CC}"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+                        <Track.IncreaseRepeatButton><RepeatButton Background="{DynamicResource Tone4B4B4B}" Command="Slider.IncreaseLarge" Style="{StaticResource VolumeSegment}"/></Track.IncreaseRepeatButton>
+                    </Track>
+                </Grid>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource ToneF5F5F5}"/></Style>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource ToneF5F5F5}"/><Setter Property="Background" Value="{DynamicResource Tone282D28}"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="12,8"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Surface" CornerRadius="5" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                </Border><ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource Tone394139}"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.7"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.35"/></Trigger>
+                </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource ToneF5F5F5}"/>
+            <EventSetter Event="MouseDoubleClick" Handler="Track_DoubleClick"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="Surface" CornerRadius="5" Background="{TemplateBinding Background}" Margin="0,1" Padding="10,6">
+                    <ContentPresenter HorizontalAlignment="Stretch"/>
+                </Border><ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource Tone282D28}"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource Tone303830}"/></Trigger>
+                    <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Tone70836A}"/><Setter TargetName="Surface" Property="BorderThickness" Value="1"/></DataTrigger>
+                </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="LunarPopup" TargetType="ContextMenu">
+            <Setter Property="Foreground" Value="{DynamicResource ToneF5F5F5}"/>
+            <Setter Property="Background" Value="{DynamicResource Tone202420}"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="MinWidth" Value="232"/>
+            <Setter Property="MaxWidth" Value="370"/>
+            <Setter Property="MaxHeight" Value="480"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+                <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Tone394139}" BorderThickness="1" CornerRadius="7" Padding="5" SnapsToDevicePixels="True">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/></ScrollViewer>
+                </Border>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="LunarPopupItem" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource ToneF5F5F5}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="9,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+                <Border x:Name="Surface" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4" MinHeight="32">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="25"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ContentPresenter ContentSource="Icon" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                    </Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource Tone394139}"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.38"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="LunarPopupSeparator" TargetType="Separator">
+            <Setter Property="Margin" Value="6,4"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Background="{DynamicResource Tone333B33}"/></ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Border BorderBrush="{DynamicResource Tone343434}" BorderThickness="1">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/><RowDefinition Height="104"/></Grid.RowDefinitions>
+        <Grid Background="{DynamicResource Tone141614}" MouseLeftButtonDown="Header_Drag">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0" IsHitTestVisible="False">
+            <TextBlock Text="◐" FontSize="20" Foreground="{DynamicResource ToneF0F0F0}" Margin="0,0,12,0"/>
+            <TextBlock Text="Lunar Music" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ToneDCE2D8}" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+            <Button Content="—" Background="Transparent" ToolTip="Minimize" Click="Minimize_Click" Width="36"/>
+            <Button Content="□" Background="Transparent" ToolTip="Maximize / restore" Click="Maximize_Click" Width="36"/>
+            <Button Content="×" Background="Transparent" ToolTip="Close library" Click="Close_Click" Width="36" FontSize="18"/>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="1" Margin="12,0,12,10">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="182"/><ColumnDefinition Width="*"/><ColumnDefinition Width="280"/></Grid.ColumnDefinitions>
+          <Border Background="{DynamicResource Tone141614}" BorderBrush="{DynamicResource Tone303630}" BorderThickness="0,0,1,0" Padding="10,10,15,10" Margin="0,0,10,0">
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+                <TextBlock Text="Browse" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ToneA2AE9B}" Margin="5,4,0,15"/>
+                <Button x:Name="LibraryTab" HorizontalContentAlignment="Left" Background="Transparent" Content="All tracks" Click="LibraryTab_Click" Margin="0,0,0,7"/>
+                <Button x:Name="FavoriteTab" HorizontalContentAlignment="Left" Background="Transparent" Content="Favorites" Click="FavoriteTab_Click" Margin="0,0,0,7"/>
+                <Button x:Name="QueueTab" HorizontalContentAlignment="Left" Background="Transparent" Content="Queue · 0" Click="QueueTab_Click" Margin="0,0,0,7"/>
+                <Button x:Name="PlaylistTab" HorizontalContentAlignment="Left" Background="Transparent" Content="Playlists" Click="PlaylistTab_Click" Margin="0,0,0,7"/>
+                <Button x:Name="ArtistTab" Content="Artists" Background="Transparent" HorizontalContentAlignment="Left" Click="ArtistTab_Click" Margin="0,0,0,4"/>
+                <Button x:Name="AlbumTab" Content="Albums" Background="Transparent" HorizontalContentAlignment="Left" Click="AlbumTab_Click" Margin="0,0,0,4"/>
+                <TextBlock Text="Connection" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ToneA2AE9B}" Margin="5,18,0,8"/>
+                <Button Content="Sync Telegram" Background="Transparent" HorizontalContentAlignment="Left" Click="Telegram_Click" Margin="0,0,0,4"/>
+                <Button x:Name="MediaKeysButton" Content="Media keys" Background="Transparent" HorizontalContentAlignment="Left" Click="MediaKeys_Click" Margin="0,0,0,4"/>
+                <TextBlock Text="Insights" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ToneA2AE9B}" Margin="5,24,0,12"/>
+                <Button Content="Statistics" Background="Transparent" HorizontalContentAlignment="Left" Click="Statistics_Click"/>
+                <TextBlock Text="Preferences" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ToneA2AE9B}" Margin="5,24,0,8"/>
+                <Button Content="Music settings" Background="Transparent" HorizontalContentAlignment="Left" Click="FinishSettings_Click"/>
+              </StackPanel></ScrollViewer>
+              <StackPanel Grid.Row="2" Margin="4,0,0,4">
+                <TextBlock Text="Source" Foreground="{DynamicResource ToneA2AE9B}" FontSize="11"/>
+                <TextBlock x:Name="FolderLabel" Foreground="{DynamicResource ToneB0B0B0}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,7,0,0"/><TextBlock x:Name="SyncStatus" Foreground="{DynamicResource Tone9AA593}" FontSize="10" TextWrapping="Wrap" MaxHeight="44" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Grid.Column="1" Background="{DynamicResource Tone191C19}" CornerRadius="6" Padding="20,18">
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+              <StackPanel>
+                <TextBlock Text="LIBRARY" FontSize="10" Foreground="{DynamicResource ToneA2AE9B}"/>
+                <TextBlock x:Name="PageTitle" Text="All tracks" FontSize="34" FontWeight="SemiBold" Margin="0,4,0,4"/>
+                <TextBlock x:Name="CountLabel" Foreground="{DynamicResource ToneAAAAAA}" FontSize="11" Margin="0,0,0,14"/>
+              </StackPanel>
+              <StackPanel Grid.Row="1">
+                <Border x:Name="GroupPanel" Visibility="Collapsed" Background="{DynamicResource Tone222722}" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                  <StackPanel><DockPanel Margin="0,0,0,5"><Button DockPanel.Dock="Right" Content="Play collection" Click="PlayGroup_Click"/><TextBlock x:Name="GroupLabel" Text="ARTISTS" Foreground="{DynamicResource ToneBCD0AE}" VerticalAlignment="Center" FontSize="11"/></DockPanel>
+                    <ListBox x:Name="GroupList" Background="Transparent" BorderThickness="0" MaxHeight="112" SelectionChanged="Group_Changed" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                      <ListBox.ItemTemplate><DataTemplate><DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding Count, StringFormat={}{0} tracks}" Foreground="{DynamicResource ToneA6ADA2}" FontSize="11" Margin="8,0,0,0"/><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox></StackPanel>
+                </Border>
+                <WrapPanel x:Name="LibraryTools" Margin="0,0,0,9">
+                  <Button Content="Play next" Click="QueueNext_Click" Margin="0,0,5,4"/>
+                  <Button Content="Add to queue" Click="QueueAdd_Click" Margin="0,0,5,4"/>
+                  <Button x:Name="AddPlaylistButton" Content="+ Playlist" Click="AddPlaylist_Click" Margin="0,0,5,4"/>
+                  <Button Content="Edit info" Click="EditInfo_Click" Margin="0,0,5,4"/>
+                  <Button Content="Cover…" Click="TrackCover_Click" Margin="0,0,5,4"/>
+                </WrapPanel>
+                <WrapPanel x:Name="QueueTools" Visibility="Collapsed" Margin="0,0,0,9">
+                  <Button Content="↑" Click="QueueUp_Click" Margin="0,0,5,4"/>
+                  <Button Content="↓" Click="QueueDown_Click" Margin="0,0,5,4"/>
+                  <Button Content="Remove" Click="QueueRemove_Click" Margin="0,0,5,4"/>
+                  <Button x:Name="ClearQueueButton" Content="Clear" Click="ClearQueue_Click" Margin="0,0,5,4"/>
+                </WrapPanel>
+            <Border x:Name="PlaylistPanel" Background="{DynamicResource Tone222222}" CornerRadius="10" Padding="10" Margin="0,0,0,10" Visibility="Collapsed">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Text="YOUR PLAYLISTS" FontSize="10" Foreground="{DynamicResource ToneAAAAAA}" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="+ New" Click="NewPlaylist_Click" Margin="0,0,5,0"/>
+                            <Button Content="Rename" Click="RenamePlaylist_Click" Margin="0,0,5,0"/>
+                            <Button Content="Delete" Click="DeletePlaylist_Click"/>
+                            <Button Content="Cover…" Click="PlaylistCover_Click" Margin="5,0,0,0"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <ListBox x:Name="PlaylistList" Margin="0,6,0,0" Background="Transparent" BorderThickness="0" MaxHeight="110" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Playlist_Changed">
+                        <ListBox.ItemTemplate><DataTemplate>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Border Width="28" Height="28" CornerRadius="3" Background="{DynamicResource Tone282D28}"><Image Source="{Binding CoverPath}" Stretch="UniformToFill"/></Border>
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Count, StringFormat={}{0} tracks}" Foreground="{DynamicResource ToneAAAAAA}" FontSize="11" Margin="12,0,0,0"/>
+                            </Grid>
+                        </DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="PlaylistEmpty" Text="Create a playlist to get started." Foreground="{DynamicResource ToneAAAAAA}" Margin="5,8,0,4"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="Play playlist" Click="PlayPlaylist_Click" Margin="0,0,5,0"/>
+                        <Button Content="↑" ToolTip="Move selected track up" Click="PlaylistTrackUp_Click" Margin="0,0,5,0"/>
+                        <Button Content="↓" ToolTip="Move selected track down" Click="PlaylistTrackDown_Click" Margin="0,0,5,0"/>
+                        <Button Content="Remove track" Click="RemovePlaylistTrack_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+                <Grid x:Name="SearchPanel" Margin="0,0,0,13">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border Background="{DynamicResource Tone202420}" CornerRadius="6" Padding="10,9" BorderBrush="{DynamicResource Tone383838}" BorderThickness="1">
+                    <Grid><TextBlock x:Name="SearchHint" Text="Search tracks, artists, albums…" Foreground="{DynamicResource Tone888888}" IsHitTestVisible="False" VerticalAlignment="Center"/><TextBox x:Name="SearchBox" TextChanged="Search_Changed" Background="Transparent" Foreground="{DynamicResource ToneF5F5F5}" CaretBrush="White" BorderThickness="0" FontSize="13"/></Grid>
+                  </Border>
+                  <Button x:Name="SortButton" Grid.Column="1" Content="Sort: original" Margin="7,0,0,0" Click="Sort_Click"/>
+                  <CheckBox x:Name="FavoritesOnly" Visibility="Collapsed" Checked="Favorites_Changed" Unchecked="Favorites_Changed"/>
+                </Grid>
+              </StackPanel>
+        <Grid x:Name="ColumnHeader" Grid.Row="2" Margin="10,0,10,4">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition Width="*"/><ColumnDefinition Width="70"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+            <TextBlock Text="#" Foreground="{DynamicResource Tone888888}"/><TextBlock Grid.Column="1" Text="Title / artist" Foreground="{DynamicResource Tone888888}" FontSize="10"/><TextBlock Grid.Column="2" Text="Duration" Foreground="{DynamicResource Tone888888}" FontSize="10" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+        </Grid>
+        <Grid Grid.Row="3">
+            <ListBox x:Name="TrackList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" KeyDown="TrackList_KeyDown" PreviewMouseRightButtonDown="TrackRightClick" ContextMenuOpening="TrackContextOpening">
+                <ListBox.ItemTemplate><DataTemplate>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition Width="*"/><ColumnDefinition Width="70"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding RowMarker}" Foreground="{DynamicResource ToneAAAAAA}" VerticalAlignment="Center" FontSize="13"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/><TextBlock Text="{Binding Artist}" Foreground="{DynamicResource ToneAAAAAA}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/></StackPanel>
+                        <TextBlock Grid.Column="2" Text="{Binding DurationLabel}" Foreground="{DynamicResource ToneAAAAAA}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Button Grid.Column="3" Content="{Binding FavoriteGlyph}" FontSize="21" Background="Transparent" Padding="5,2" ToolTip="Toggle favorite" Click="Favorite_Click"/>
+                    </Grid>
+                </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <Grid x:Name="QueuePanel" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <TextBlock Text="UP NEXT · Plays before shuffle or repeat" Foreground="{DynamicResource ToneAAAAAA}" FontSize="11" Margin="8,0,0,8"/>
+                <ListBox x:Name="QueueList" Grid.Row="1" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" KeyDown="TrackList_KeyDown">
+                    <ListBox.ItemTemplate><DataTemplate>
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Artist}" Foreground="{DynamicResource ToneAAAAAA}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/></StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding DurationLabel}" Foreground="{DynamicResource ToneAAAAAA}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        </Grid>
+                    </DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="QueueEmpty" Grid.Row="1" Text="Your queue is empty" Foreground="{DynamicResource ToneAAAAAA}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Grid>
+            <TextBlock x:Name="EmptyLabel" Text="No matching tracks" Foreground="{DynamicResource ToneAAAAAA}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+        </Grid>
+
+            </Grid>
+          </Border>
+          <Border Grid.Column="2" Margin="12,0,0,0" Padding="14,16,8,12" Background="{DynamicResource Tone141614}" BorderBrush="{DynamicResource Tone303630}" BorderThickness="1,0,0,0">
+            <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <StackPanel>
+                <TextBlock Text="Now playing" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ToneD6DED1}" Margin="0,3,0,14"/>
+                <Border x:Name="NowCoverFrame" Height="176" CornerRadius="9" Background="{DynamicResource Tone252925}" ClipToBounds="True">
+                  <Grid><TextBlock x:Name="CoverPlaceholder" Text="◐" FontSize="72" Foreground="{DynamicResource Tone777777}" HorizontalAlignment="Center" VerticalAlignment="Center"/><Border x:Name="LargeCover" CornerRadius="13"/></Grid>
+                </Border>
+                <TextBlock x:Name="NowPlayingLabel" Text="No track selected" FontWeight="SemiBold" FontSize="21" TextWrapping="Wrap" MaxHeight="82" TextTrimming="CharacterEllipsis" Margin="0,17,0,0"/>
+                <TextBlock x:Name="NowArtist" Foreground="{DynamicResource ToneBBBBBB}" TextWrapping="Wrap" MaxHeight="54" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                <TextBlock x:Name="NowAlbum" Foreground="{DynamicResource Tone888888}" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" FontSize="11"/>
+                <Button x:Name="NowFavorite" Content="♡   Favorite" Click="NowFavorite_Click" Margin="0,16,0,0"/>
+              </StackPanel>
+              <Grid Grid.Row="1" Margin="0,14,0,10">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <DockPanel LastChildFill="True" Margin="0,0,0,5">
+                  <Button x:Name="ExpandLyrics" DockPanel.Dock="Right" Content="Expand lyrics" Click="ExpandLyrics_Click" FontSize="10" Padding="5,3" Background="Transparent"/>
+                  <TextBlock Text="Lyrics" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource ToneD6DED1}"/>
+                </DockPanel>
+                <StackPanel Grid.Row="1" Margin="0,0,0,8">
+                  <TextBlock x:Name="LyricsStatus" FontSize="10" Foreground="{DynamicResource ToneAAAAAA}" TextWrapping="Wrap" Text="No track selected"/>
+                  <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Content="Import LRC / TXT" Click="ImportLyrics_Click" FontSize="10" Padding="5,3" Background="Transparent"/>
+                    <Button Content="Retry assets" Click="RetryLyrics_Click" FontSize="10" Padding="5,3" Background="Transparent"/>
+                  </StackPanel>
+                  <WrapPanel x:Name="LyricTimingPanel" Visibility="Collapsed" Margin="0,4,0,0">
+                    <Button Content="−0.5s" Tag="earlier" Click="AdjustLyrics_Click" ToolTip="Show lyrics earlier" FontSize="10" Padding="5,3" Background="Transparent"/>
+                    <TextBlock x:Name="LyricOffsetLabel" Text="0.0 s" VerticalAlignment="Center" Margin="4,0" FontSize="10" Foreground="{DynamicResource ToneAAAAAA}"/>
+                    <Button Content="+0.5s" Tag="later" Click="AdjustLyrics_Click" ToolTip="Show lyrics later" FontSize="10" Padding="5,3" Background="Transparent"/>
+                    <Button Content="Reset" Tag="reset" Click="AdjustLyrics_Click" FontSize="10" Padding="5,3" Background="Transparent"/>
+                  </WrapPanel>
+                </StackPanel>
+                <ScrollViewer x:Name="LyricsScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <StackPanel x:Name="LyricsLines"/>
+                </ScrollViewer>
+              </Grid>
+              <Button Grid.Row="2" x:Name="PlaySelectedButton" Content="Play selected" Click="PlaySelected_Click"/>
+            </Grid>
+          </Border>
+        </Grid>
+        <Border Grid.Row="2" Background="{DynamicResource Tone1C211C}" BorderBrush="{DynamicResource Tone333B33}" BorderThickness="0,1,0,0" Padding="20,12">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/><ColumnDefinition Width="156"/></Grid.ColumnDefinitions>
+            <Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="48"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border Width="44" Height="44" HorizontalAlignment="Left" CornerRadius="5" Background="{DynamicResource Tone303630}"><Grid><TextBlock Text="◐" Foreground="{DynamicResource ToneA9B5A1}" FontSize="21" HorizontalAlignment="Center" VerticalAlignment="Center"/><Border Background="{Binding Background, ElementName=LargeCover}" CornerRadius="5"/></Grid></Border>
+              <StackPanel Grid.Column="1" Margin="7,0,0,0" VerticalAlignment="Center"><TextBlock x:Name="TransportTitle" Text="No track selected" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/><TextBlock x:Name="TransportArtist" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ToneAAAAAA}" FontSize="11" Margin="0,4,0,0"/></StackPanel></Grid>
+            <Grid Grid.Column="1" Margin="12,0"><Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="TransportShuffle" Content="Shuffle" Background="Transparent" Click="TransportShuffle_Click" Margin="0,0,6,0"/>
+                <Button Content="⏮" Background="Transparent" Click="TransportPrevious_Click" Width="44"/>
+                <Button x:Name="TransportPlay" Content="▶" Click="TransportPlay_Click" Width="52" Background="{DynamicResource ToneD6E4CC}" Foreground="{DynamicResource Tone192019}" FontSize="17" Margin="7,0"/>
+                <Button Content="⏭" Background="Transparent" Click="TransportNext_Click" Width="44"/>
+                <Button x:Name="TransportRepeat" Content="Repeat" Background="Transparent" Click="TransportRepeat_Click" Margin="6,0,0,0"/>
+              </StackPanel>
+              <Grid Grid.Row="1" Margin="0,5,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="ElapsedLabel" Text="0:00" FontSize="11" Foreground="{DynamicResource ToneAAAAAA}" VerticalAlignment="Center"/>
+                <Slider x:Name="SeekSlider" Grid.Column="1" Style="{StaticResource VolumeStyle}" Minimum="0" Maximum="1" IsMoveToPointEnabled="True" IsEnabled="False" ValueChanged="Seek_Changed" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TotalLabel" Grid.Column="2" Text="0:00" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource ToneAAAAAA}" VerticalAlignment="Center"/>
+              </Grid>
+            </Grid>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+              <DockPanel><TextBlock Text="Volume" Foreground="{DynamicResource ToneAAAAAA}"/><TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" HorizontalAlignment="Right"/></DockPanel>
+              <Slider x:Name="VolumeSlider" Style="{StaticResource VolumeStyle}" Minimum="0" Maximum="100" IsMoveToPointEnabled="True" ValueChanged="Volume_Changed" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+</Window>
